@@ -1,11 +1,11 @@
 ---
 name: deploy-talktome
-description: 制作并发布 TalkToMe 分身——把用户的知识和资料变成一个发布在 talkto.bio、能替用户和访客对话的 AI 分身。当用户想把某些内容"做成分身"时使用，素材可以是文件、文档、笔记、文章、聊天记录，或当前对话里的讨论内容。触发语句如："帮我整理 XX 文件的内容，制作一个 talktome 分身"、"把我们关于 XX 的讨论做成一个分身"、"我想做一个能替我讲 XX 的分身"、"部署/上线我的 talktome 分身"。
+description: 制作并发布 TalkToMe 分身——把用户的知识和资料变成一个发布在 meetpeer-api.huangjuhua.cn、能替用户和访客对话的 AI 分身。当用户想把某些内容"做成分身"时使用，素材可以是文件、文档、笔记、文章、聊天记录，或当前对话里的讨论内容。触发语句如："帮我整理 XX 文件的内容，制作一个 talktome 分身"、"把我们关于 XX 的讨论做成一个分身"、"我想做一个能替我讲 XX 的分身"、"部署/上线我的 talktome 分身"。
 ---
 
 # 把资料做成 TalkToMe 分身并上线
 
-输入是用户的原始素材：文档、笔记、聊天记录、或当前对话里的讨论内容。产出是一个发布在 `talkto.bio/{handle}`、可以替用户和访客对话的 AI 分身。
+输入是用户的原始素材：文档、笔记、聊天记录、或当前对话里的讨论内容。产出是一个发布在 `meetpeer-api.huangjuhua.cn/{handle}`、可以替用户和访客对话的 AI 分身。
 
 流程总览：整理素材 → 生成人设/开场白/知识库（经用户确认）→ 手机号登录 → 创建上传 → 用户确认 handle → 发布 → 把链接交给用户测试。
 
@@ -31,7 +31,7 @@ description: 制作并发布 TalkToMe 分身——把用户的知识和资料变
 
 ## 第二步：登录（拿 accessToken）
 
-API 基址 `https://prod-backend.talkto.bio`：
+API 基址 `https://meetpeer-api.huangjuhua.cn`：
 
 **先看有没有存过会话**：技能目录下 `.env` 里有 `TALKTOME_ACCESS_TOKEN` 就直接跳过登录（过期了脚本会自动用 refreshToken 续期并回写）。没有才走下面两条路之一。
 
@@ -122,7 +122,7 @@ python scripts/deploy.py --src <目录> --rm-skill <技能名> <文件>   # 只�
 
 ## 第四步：handle 与发布（两步都必须用户确认）
 
-1. **请用户起主页名 handle**（即 `talkto.bio/{handle}`），然后校验并设置：
+1. **请用户起主页名 handle**（即 `meetpeer-api.huangjuhua.cn/{handle}`），然后校验并设置：
    ```bash
    python scripts/deploy.py --src <分身目录> --set-handle <handle>
    ```
@@ -133,7 +133,7 @@ python scripts/deploy.py --src <目录> --rm-skill <技能名> <文件>   # 只�
    ```bash
    python scripts/deploy.py --src <分身目录> --publish
    ```
-3. **把 `https://talkto.bio/{handle}` 发给用户**，请用户亲自打开和分身对话测试：确认分身会查阅知识库、技能行为符合预期、口吻符合人设。有问题改目录后重新部署。
+3. **把 `https://meetpeer-api.huangjuhua.cn/{handle}` 发给用户**，请用户亲自打开和分身对话测试：确认分身会查阅知识库、技能行为符合预期、口吻符合人设。有问题改目录后重新部署。
 
 ## 第五步：名片文案与三个开场问题（发布后）
 

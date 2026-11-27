@@ -1,6 +1,6 @@
 # deploy-talktome
 
-Claude Code 技能：把你的资料做成 [TalkToMe](https://talkto.bio) 分身并发布上线。
+Claude Code 技能：把你的资料做成 [TalkToMe](https://meetpeer-api.huangjuhua.cn) 分身并发布上线。
 
 ## 能做什么
 
@@ -8,7 +8,7 @@ Claude Code 技能：把你的资料做成 [TalkToMe](https://talkto.bio) 分身
 
 1. 整理素材，起草人设（soul）、开场白（greeting）、知识库文档——草稿经你确认（头像你自己给图，放进分身目录即可）
 2. 走你的手机号登录 TalkToMe，创建分身并上传知识库/技能
-3. 你确认主页名（handle）和发布后，把 `talkto.bio/{handle}` 链接交给你测试
+3. 你确认主页名（handle）和发布后，把 `meetpeer-api.huangjuhua.cn/{handle}` 链接交给你测试
 
 ## 安装
 

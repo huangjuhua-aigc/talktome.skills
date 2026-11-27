@@ -1,4 +1,4 @@
-# Deploy a TalkToMe persona directory via the public API (https://prod-backend.talkto.bio).
+# Deploy a TalkToMe persona directory via the public API (https://meetpeer-api.huangjuhua.cn).
 # Dependency-free (urllib only). One file per request; uploads are idempotent, so re-running resumes safely.
 #
 # Required inputs: agent name (from --name / config.yaml "name:" / the dir name) and a non-empty soul.md.
@@ -40,11 +40,11 @@
 #   show config:    python deploy.py --src <dir> --show                            # profile + soul + greeting + file inventory
 # Expired access tokens refresh automatically (rotating refresh token, persisted back to .env).
 #
-# API notes (all endpoints are POST, base https://prod-backend.talkto.bio, auth = Authorization: Bearer <accessToken>):
+# API notes (all endpoints are POST, base https://meetpeer-api.huangjuhua.cn, auth = Authorization: Bearer <accessToken>):
 #   /api/agents/create   {agentName, soulContent<=100k chars, greeting?<=2000 chars} -> {agent:{id,...}}
 #   /api/agents/update   {agentId, agentName?, soulContent?, greeting?, handle?, emailLocalpart?}
 #                                                   handle+emailLocalpart can each be set ONCE (then locked)
-#   /api/agents/publish  {agentId}                  makes talkto.bio/{handle} public; requires handle
+#   /api/agents/publish  {agentId}                  makes meetpeer-api.huangjuhua.cn/{handle} public; requires handle
 #   /api/agents/avatar   {agentId, base64, contentType}  agent avatar -> public-read OSS, {agent, url}
 #                                                   jpeg/png/webp only, <=5MB decoded (server-enforced)
 #   /api/handles/check   {handle}                   -> {available, reason?, suggestion?}
@@ -93,7 +93,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-DEFAULT_BASE = "https://prod-backend.talkto.bio"
+DEFAULT_BASE = "https://meetpeer-api.huangjuhua.cn"
 SKIP_SKILL_DIRS = {"scripts"}  # skill script files are not used in online chat; skip to keep the sync light
 # Avatar formats the backend accepts (POST /api/agents/avatar); keys double as the auto-detect extensions
 AVATAR_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
@@ -174,7 +174,7 @@ def main() -> None:
                     help="agent avatar image (jpg/png/webp, <=5MB); default: avatar.<ext> in --src if present")
     ap.add_argument("--update-persona", action="store_true",
                     help="with --agent-id: also push name/soul/greeting from --src to the existing agent")
-    ap.add_argument("--set-handle", help="check + set the homepage slug (talkto.bio/{handle}); SET ONCE, locked after")
+    ap.add_argument("--set-handle", help="check + set the homepage slug (meetpeer-api.huangjuhua.cn/{handle}); SET ONCE, locked after")
     ap.add_argument("--publish", action="store_true", help="publish the agent (outward-facing; confirm with the owner first)")
     ap.add_argument("--list", action="store_true", help="list this account's agents (name / agentId / handle / status)")
     ap.add_argument("--show", action="store_true",
@@ -314,7 +314,7 @@ def main() -> None:
         print(f"name:      {agent.get('agent_name')}")
         print(f"agentId:   {agent.get('id')}")
         handle = agent.get("handle")
-        print(f"handle:    {handle or '(not set)'}" + (f"  → https://talkto.bio/{handle}" if handle else ""))
+        print(f"handle:    {handle or '(not set)'}" + (f"  → https://meetpeer-api.huangjuhua.cn/{handle}" if handle else ""))
         print(f"status:    {agent.get('status')}")
         email = agent.get("email_localpart")
         print(f"email:     {email + '@talkto.bio' if email else '(not set)'}")
@@ -356,7 +356,7 @@ def main() -> None:
             {"agentId": agent_id, "handle": args.set_handle, "emailLocalpart": args.set_handle},
         )
         write_manifest({"agentId": agent_id, "handle": args.set_handle})
-        print(f"handle set: talkto.bio/{args.set_handle}  (locked — it can never be changed)")
+        print(f"handle set: meetpeer-api.huangjuhua.cn/{args.set_handle}  (locked — it can never be changed)")
         print(f"email set:  {args.set_handle}@talkto.bio")
         return
 
@@ -610,7 +610,7 @@ def main() -> None:
         post_json("/api/agents/publish", {"agentId": agent_id})
         agent = post_json("/api/agents/get", {"agentId": agent_id})["agent"]
         write_manifest({"agentId": agent_id, "handle": agent.get("handle"), "published": True})
-        print(f"published: https://talkto.bio/{agent['handle']}")
+        print(f"published: https://meetpeer-api.huangjuhua.cn/{agent['handle']}")
         return
 
     # ---- deploy (create or resume/update) ----

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English**
 
-AI agent skills for [TalkToMe](https://talkto.bio). Two skills live here; each subdirectory is one skill (`SKILL.md` + `scripts/`): dependency-free Python plus instructions written for an agent.
+AI agent skills for [TalkToMe](https://meetpeer-api.huangjuhua.cn). Two skills live here; each subdirectory is one skill (`SKILL.md` + `scripts/`): dependency-free Python plus instructions written for an agent.
 
 This file is the **install guide for the agent doing the installing** — follow it and Claude Code / Codex / Kimi CLI / any other host can use both skills.
 
@@ -12,12 +12,12 @@ This file is the **install guide for the agent doing the installing** — follow
 
 | Skill | Direction | What it does | How users ask for it |
 |---|---|---|---|
-| [deploy-talktome](deploy-talktome/) | **Build** an agent | Turns the user's files, notes, or a conversation into a persona (soul) + greeting + knowledge base, then logs in, creates the agent, uploads everything, sets the homepage handle, and — on the user's explicit go-ahead — publishes it to `talkto.bio/{handle}` | "Turn ./docs into a talktome agent", "Make an agent out of our pricing discussion", "Publish my agent", "Update my agent's persona" |
+| [deploy-talktome](deploy-talktome/) | **Build** an agent | Turns the user's files, notes, or a conversation into a persona (soul) + greeting + knowledge base, then logs in, creates the agent, uploads everything, sets the homepage handle, and — on the user's explicit go-ahead — publishes it to `meetpeer-api.huangjuhua.cn/{handle}` | "Turn ./docs into a talktome agent", "Make an agent out of our pricing discussion", "Publish my agent", "Update my agent's persona" |
 | [talktome-chat](talktome-chat/) | **Ask** an agent | When the answer really depends on some real person's experience or judgment, it semantically searches the platform for a matching agent (a real person's outward-facing proxy), and — after the user confirms — talks to it until the goal is met (hard cap 10 turns), brings back the conclusions and keeps a local relation file so the next visit can pick up where it left off | "I want to talk to someone about fundraising", "Ask about that company's interview process", "Find someone in supply chain I can consult", "What did we discuss with that agent last time?" |
 
 In one line: **deploy-talktome makes the user into an agent others can query; talktome-chat queries other people's agents on the user's behalf.** They are independent — install either or both.
 
-Both talk to production `https://prod-backend.talkto.bio` (hardcoded, nothing to configure) and both require the user to log in with **their own phone number + SMS code**: agents are created under the user's account, and chats leave a visitor lead under the user's identity.
+Both talk to production `https://meetpeer-api.huangjuhua.cn` (hardcoded, nothing to configure) and both require the user to log in with **their own phone number + SMS code**: agents are created under the user's account, and chats leave a visitor lead under the user's identity.
 
 ## 2. Where to install them
 
@@ -57,7 +57,7 @@ Three steps, the same for any host:
 
 1. **Put the skill directory somewhere stable, writable, and not git-tracked** — `~/.agent-skills/<skill-name>/` is a good default (leaving it in your clone of this repo works too).
 2. **Paste a pointer into the host's always-on instruction file** (`AGENTS.md` for Codex; find the equivalent for other hosts) — state when to use it, the absolute path to the script, and a few hard rules. The protocol details live in the scripts; don't copy them.
-3. **Make sure the sandbox can run `python` and reach `prod-backend.talkto.bio`**, or the scripts will only ever report a connection failure.
+3. **Make sure the sandbox can run `python` and reach `meetpeer-api.huangjuhua.cn`**, or the scripts will only ever report a connection failure.
 
 Generic pointer template (paste into `AGENTS.md` or its equivalent, with real paths):
 
@@ -86,7 +86,7 @@ Full Codex CLI setup — custom command at `~/.codex/prompts/talktome.md`, sandb
 
 ## 3. Install
 
-Prerequisites: **Python 3.10+** (`talktome-chat` needs 3.10+, `deploy-talktome` 3.9+) and network access to `prod-backend.talkto.bio`. Standard library only — **no pip install required**.
+Prerequisites: **Python 3.10+** (`talktome-chat` needs 3.10+, `deploy-talktome` 3.9+) and network access to `meetpeer-api.huangjuhua.cn`. Standard library only — **no pip install required**.
 
 The commands below use Claude Code's user-scope directory. **For another host, swap in its path from the table in section 2**; nothing else changes.
 
@@ -161,7 +161,7 @@ python ~/.claude/skills/talktome-chat/scripts/talktome.py whoami   # exit code 4
 
 These skills produce **real, outward-facing consequences**. The agent must not decide any of the following on its own:
 
-- Setting the homepage handle (`talkto.bio/{handle}`, which also locks in the agent's email `{handle}@talkto.bio`) — **it cannot be changed afterwards**
+- Setting the homepage handle (`meetpeer-api.huangjuhua.cn/{handle}`, which also locks in the agent's email `{handle}@talkto.bio`) — **it cannot be changed afterwards**
 - Publishing an agent (anyone can reach it once published)
 - Starting a chat with someone else's agent — it leaves a visitor lead, including the user's phone number, in that person's inbox
 

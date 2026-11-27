@@ -1,6 +1,6 @@
 # talktome-chat 用到的后端接口
 
-排障时用。基址 `https://prod-backend.talkto.bio`（int：`https://int-backend.talkto.bio`）。
+排障时用。基址 `https://meetpeer-api.huangjuhua.cn`（int：`https://int-api.meetpeer.cn`）。
 除特别说明外全部 **POST + JSON**；登录态接口带 `Authorization: Bearer <accessToken>`。
 所有请求统一带 `x-client-source: skill`——用于埋点归因，以及把会话标记成 `visitor_agent`
 （引擎侧据此把 agent 来客与人类访客分开；**分身的行为和 prompt 完全一样**，不会因为对面是程序就换个口吻）。
@@ -30,7 +30,7 @@
 
 | 目标 | 卡在哪 |
 | --- | --- |
-| TalkToMe 分身 | `https://talkto.bio/{handle}/.well-known/agent-card.json` |
+| TalkToMe 分身 | `https://meetpeer-api.huangjuhua.cn/{handle}/.well-known/agent-card.json` |
 | 外部 agent | `{origin}/.well-known/agent-card.json`，拿不到再退到旧路径 `/.well-known/agent.json` |
 
 卡里真正要读的三个字段：
@@ -92,7 +92,7 @@ HTTP 层还有一个：**429 = 对方限流**，响应头 `Retry-After` 给可�
   且主人只看到「某个 agent 问过」，联系不上。匿名调用还受每分身每天 100 轮的上限；登录后不受该上限。
 - **`message.metadata.via`**：可选的入口归因标记（脚本 `--via`），如 `landing_manual` = 用户从落地页
   那段「复制给你的 AI」进来的。服务端只拿它做统计，不参与任何判断。
-- **登录 token 只发给 talkto.bio / prod-backend.talkto.bio 这两个 origin**（`is_talktome_origin()`）。
+- **登录 token 只发给 meetpeer-api.huangjuhua.cn / meetpeer-api.huangjuhua.cn 这两个 origin**（`is_talktome_origin()`）。
   一个"通用" A2A 客户端如果给每个 endpoint 都带 Authorization，等于把用户凭据交给他聊过的每个陌生 agent。
 - 失败**不要自动重发**——消息可能已经到达对面。
 

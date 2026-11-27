@@ -13,7 +13,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-BASE = os.environ.get('TALKTOME_EVENT_API_BASE', 'https://prod-backend.talkto.bio').rstrip('/')
+BASE = os.environ.get('TALKTOME_EVENT_API_BASE', 'https://meetpeer-api.huangjuhua.cn').rstrip('/')
 ROOT = Path(os.environ.get('TALKTOME_EVENT_STATE_DIR', str(Path(__file__).resolve().parent.parent / '.state')))
 
 class ApiError(Exception):

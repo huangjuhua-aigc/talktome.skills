@@ -12,7 +12,7 @@ TalkToMe 的 AI Agent 技能集合。仓库里有三个技能，每个子目录�
 
 | 技能 | 方向 | 一句话作用 | 用户通常会这么说 |
 |---|---|---|---|
-| [deploy-talktome](deploy-talktome/) | 对外**造** | 把用户的资料/笔记/一段讨论，整理成人设（soul）+ 开场白 + 知识库，登录后创建分身、上传、设主页名、经用户确认发布到 `talkto.bio/{handle}` | “帮我把 ./docs 里的内容做成一个 talktome 分身”“把刚才关于定价的讨论做成分身”“上线我的分身”“改一下我分身的人设” |
+| [deploy-talktome](deploy-talktome/) | 对外**造** | 把用户的资料/笔记/一段讨论，整理成人设（soul）+ 开场白 + 知识库，登录后创建分身、上传、设主页名、经用户确认发布到 `meetpeer-api.huangjuhua.cn/{handle}` | “帮我把 ./docs 里的内容做成一个 talktome 分身”“把刚才关于定价的讨论做成分身”“上线我的分身”“改一下我分身的人设” |
 | [talktome-chat](talktome-chat/) | 对外**问** | 用户有个“得问个懂行的人”的需求时，去平台上语义检索对口的分身（真人的对外代理），用户确认后替他聊到目的达成（10 轮硬上限），把结论带回来并留档、下次能接着聊 | “想找人聊聊融资”“帮我问问这家公司的面试流程”“找个做供应链的人请教一下”“上次跟那个分身聊了什么” |
 | [event-registration](event-registration/) | 活动报名 | 只凭活动编号取最新表单，准备答案并保存本人草稿；回到小程序或 Native 核对提交 | “帮我填写这个活动的报名表” |
 
@@ -20,7 +20,7 @@ TalkToMe 的 AI Agent 技能集合。仓库里有三个技能，每个子目录�
 
 一句话区分：**deploy-talktome 是把用户变成一个能被别人问的分身；talktome-chat 是替用户去问别人的分身。** 两个互不依赖，可以只装其中一个。
 
-两者都直连生产环境 `https://prod-backend.talkto.bio`（脚本里写死，无需配置），都要求用户本人用**手机号 + 短信验证码**登录——分身建在用户自己的账号下，聊天也会以用户身份留下访客线索。
+两者都直连生产环境 `https://meetpeer-api.huangjuhua.cn`（脚本里写死，无需配置），都要求用户本人用**手机号 + 短信验证码**登录——分身建在用户自己的账号下，聊天也会以用户身份留下访客线索。
 
 ## 二、装到哪个目录
 
@@ -60,7 +60,7 @@ Windows 上 `~` 即 `%USERPROFILE%`，例如 `%USERPROFILE%\.claude\skills\talkt
 
 1. **技能目录放一个稳定、可写、不被 git 追踪的位置**，建议 `~/.agent-skills/<技能名>/`（直接留在本仓库的 clone 里也行）；
 2. **在宿主的常驻指令文件里贴一段指针**（Codex 是 `AGENTS.md`，别的宿主找它对应的那个文件）——说清什么时候用、脚本的绝对路径、几条硬规则即可，协议细节都在脚本里，不用抄；
-3. **确认沙箱能跑 `python` 且放行 `prod-backend.talkto.bio`**，否则脚本只会报连不上。
+3. **确认沙箱能跑 `python` 且放行 `meetpeer-api.huangjuhua.cn`**，否则脚本只会报连不上。
 
 通用指针模板（贴进 `AGENTS.md` / 等价文件，把路径换成实际路径）：
 
@@ -85,7 +85,7 @@ Codex CLI 的完整接入（含自定义命令 `~/.codex/prompts/talktome.md`、
 
 ## 三、安装步骤
 
-前置：**Python 3.10+**（`talktome-chat` 要 3.10+，`deploy-talktome` 3.9+ 即可；装 3.10+ 两个都满足）、能访问 `prod-backend.talkto.bio` 的网络。脚本只用标准库，**不需要 pip install 任何东西**。
+前置：**Python 3.10+**（`talktome-chat` 要 3.10+，`deploy-talktome` 3.9+ 即可；装 3.10+ 两个都满足）、能访问 `meetpeer-api.huangjuhua.cn` 的网络。脚本只用标准库，**不需要 pip install 任何东西**。
 
 下面的命令以 Claude Code 用户级目录为例，**换宿主就把目标路径换成第二节表里对应的那个**，其余不变。
 
@@ -160,7 +160,7 @@ python ~/.claude/skills/talktome-chat/scripts/talktome.py whoami   # 退出码 4
 
 这些技能会产生**对外可见的真实后果**，以下动作必须先拿到用户明确同意，agent 不得自行决定：
 
-- 设置主页名 handle（`talkto.bio/{handle}`，同时锁定分身邮箱 `{handle}@talkto.bio`）——**设置后不可更改**
+- 设置主页名 handle（`meetpeer-api.huangjuhua.cn/{handle}`，同时锁定分身邮箱 `{handle}@talkto.bio`）——**设置后不可更改**
 - 发布分身（发布后任何人都能访问）
 - 跟别人的分身开聊——这会在对方主人后台留下一条含用户手机号的访客线索
 

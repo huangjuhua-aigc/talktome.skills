@@ -34,6 +34,6 @@
 
 ## 注意
 
-- **网络白名单**：Codex 默认 sandbox 可能挡外网。把 `prod-backend.talkto.bio` 加进 allowlist，或在允许联网的模式下运行，否则脚本会报"连不上"。
+- **网络白名单**：Codex 默认 sandbox 可能挡外网。把 `meetpeer-api.huangjuhua.cn` 加进 allowlist，或在允许联网的模式下运行，否则脚本会报"连不上"。
 - **登录态是全机共享的**（`~/.talktome/credentials.json`）：Claude Code 和 Codex 用的是同一份。串行使用没问题；不要两个宿主同时发命令——refresh token 一次性轮换，脚本用锁文件串行化，但真并发下仍可能一方需要重登。
 - 想换个位置存凭据，设环境变量 `TALKTOME_HOME=<目录>`。**别指到项目目录里**，那是会被 git 追踪的地方。

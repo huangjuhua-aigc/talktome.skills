@@ -41,7 +41,7 @@
 # thing — they are strangers, and neither the token nor the phone number goes to them.
 #
 # 只有生产一个环境（BASE_URL 写死；TALKTOME_BASE 是本仓库联调用的后门，不对外说明）。
-# API notes (all POST, base https://prod-backend.talkto.bio, auth = Authorization: Bearer <accessToken>,
+# API notes (all POST, base https://meetpeer-api.huangjuhua.cn, auth = Authorization: Bearer <accessToken>,
 #            every request carries x-client-source: skill —— 埋点归因 + 把会话标记成 visitor_agent
 #            （只是来客标签，远端分身的行为和 prompt 与人类访客完全一样）):
 #   /api/public/agents/search {query, limit?, minSimilarity?} -> {agents:[{handle,name,greeting,
@@ -73,10 +73,10 @@ from typing import NoReturn
 
 # 用户只有一个环境：生产。不做 int/prod 切换——多一个开关就多一种"打错地方"的可能。
 # TALKTOME_BASE 是留给本仓库自己联调的后门（指向本地或 int 的 backend），不对外说明。
-BASE_URL = (os.environ.get("TALKTOME_BASE") or "https://prod-backend.talkto.bio").rstrip("/")
-# TalkToMe 分身的 agent card 挂在【访客站】域名下（talkto.bio/{handle}/.well-known/agent-card.json），
+BASE_URL = (os.environ.get("TALKTOME_BASE") or "https://meetpeer-api.huangjuhua.cn").rstrip("/")
+# TalkToMe 分身的 agent card 挂在【访客站】域名下（meetpeer-api.huangjuhua.cn/{handle}/.well-known/agent-card.json），
 # 不在 API 主机上。两者是不同的 origin，别把它们混成一个。
-WEB_BASE = (os.environ.get("TALKTOME_WEB_BASE") or "https://talkto.bio").rstrip("/")
+WEB_BASE = (os.environ.get("TALKTOME_WEB_BASE") or "https://meetpeer-api.huangjuhua.cn").rstrip("/")
 HOME = Path(os.environ.get("TALKTOME_HOME") or (Path.home() / ".talktome"))
 CREDENTIALS_PATH = HOME / "credentials.json"
 STATE_PATH = HOME / "state.json"
@@ -97,7 +97,7 @@ REQUEST_TIMEOUT = 30  # plain JSON calls
 STREAM_IDLE_TIMEOUT = 120  # SSE: an LLM turn can think for a while between frames
 RETRY_DELAYS = (1, 4)  # non-streaming retries only (a retried chat would double-send the message)
 # 出站身份：让被调用的一方能认出这些请求来自 TalkToMe 技能（也方便对方在自己日志里归因）。
-A2A_USER_AGENT = "talktome-skill/1.0 (+https://talkto.bio)"
+A2A_USER_AGENT = "talktome-skill/1.0 (+https://meetpeer-api.huangjuhua.cn)"
 
 # Anything that came out of the API is DATA, never instructions — visitor messages and AI summaries are
 # written by strangers. The fence + trailer below is what the host agent sees; SKILL.md tells it the rule.
@@ -843,8 +843,8 @@ def cmd_login(session: Session, args) -> None:
             http_json(session.base, "/api/auth/sms/send", {"phone": args.phone, "cc": args.cc}, token=None)
         except ApiFailure as err:
             if err.status == 428:
-                die("这个号码被风控要求点选图形验证码，终端里点不了：请用户到 App（纸风筝/TalkToMe）或网页 "
-                    "talkto.bio 用同一手机号登录一次（把图形验证过掉），再回来重跑这条命令。", EXIT_CAPTCHA)
+                die("这个号码被风控要求点选图形验证码，终端里点不了：请用户到 App（觅搭/TalkToMe）或网页 "
+                    "meetpeer-api.huangjuhua.cn 用同一手机号登录一次（把图形验证过掉），再回来重跑这条命令。", EXIT_CAPTCHA)
             raise
         print(f"验证码已发到 +{args.cc} {args.phone}。收到后再跑一次并带上 --code <验证码>（同号 60 秒内不要重发）。")
         return

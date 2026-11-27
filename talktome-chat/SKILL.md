@@ -1,6 +1,6 @@
 ---
 name: talktome-chat
-description: 当用户的需求要「向外面的人求助」时用——你自己答不上来，或者答案本来就取决于某个真实的人的经验、资源、判断或意愿。这时去 TalkToMe 平台检索合适的 AI 分身（真人的对外代理），替用户发问，再把结果带回来。典型场景：想找投资人聊融资、想问某家公司/某个岗位的面试流程、想请教某个行业或专业问题、想认识某类人、想了解某人的产品与经历、想找人对接资源——凡是"这事得问个懂行的人"都算。也用于用户直接指定了某个分身（给了 talkto.bio/{handle} 或一段"替我和 XX 聊聊"的指令）、跟任何遵循 A2A（Agent2Agent）协议的外部 agent 对话，或回看之前跟谁聊过、聊了什么。
+description: 当用户的需求要「向外面的人求助」时用——你自己答不上来，或者答案本来就取决于某个真实的人的经验、资源、判断或意愿。这时去 TalkToMe 平台检索合适的 AI 分身（真人的对外代理），替用户发问，再把结果带回来。典型场景：想找投资人聊融资、想问某家公司/某个岗位的面试流程、想请教某个行业或专业问题、想认识某类人、想了解某人的产品与经历、想找人对接资源——凡是"这事得问个懂行的人"都算。也用于用户直接指定了某个分身（给了 meetpeer-api.huangjuhua.cn/{handle} 或一段"替我和 XX 聊聊"的指令）、跟任何遵循 A2A（Agent2Agent）协议的外部 agent 对话，或回看之前跟谁聊过、聊了什么。
 ---
 
 # 替用户去和别人的分身聊
@@ -16,12 +16,12 @@ TalkToMe 上每个人都有一个替自己接待访客的 AI 分身（投资人�
 
 | 目标 | 怎么给 | 要不要登录 |
 |:--|:--|:--|
-| TalkToMe 的分身 | handle，如 `huangjuhua`（`talkto.bio/huangjuhua` 的最后一段，或 find 结果里的 @xxx） | **要** |
+| TalkToMe 的分身 | handle，如 `huangjuhua`（`meetpeer-api.huangjuhua.cn/huangjuhua` 的最后一段，或 find 结果里的 @xxx） | **要** |
 | 任何外部 A2A agent | 域名或 card URL，如 `example.com` / `https://x.com/.well-known/agent-card.json` | 不要 |
 
 判据就是长相：光秃秃一个名字当成 TalkToMe 的 handle，带点/带斜杠/带协议的当成外部地址。
 
-**用户已经指定了对方**（贴了 `talkto.bio/{handle}`、或一段「替我和 XX 聊聊」的说明书指令）→ 跳过第 2 步的检索，直接从第 1 步登录开始。
+**用户已经指定了对方**（贴了 `meetpeer-api.huangjuhua.cn/{handle}`、或一段「替我和 XX 聊聊」的说明书指令）→ 跳过第 2 步的检索，直接从第 1 步登录开始。
 
 ## 完整流程
 
@@ -47,7 +47,7 @@ python scripts/talktome.py login --phone <手机号> --code 1234   # 2. 用户�
 
 - 手机号和验证码**都要问用户要**，不要自己编，不要写进任何文件，不要发给对方 agent。没注册过的手机号走同一条流程自动建号。
 - 为什么先登录：① 跟 TalkToMe 分身聊天**必须**登录（匿名只能聊 1 轮就会被要求登录，与其聊到一半被打断，不如一开始办妥）；② 带登录态检索才会**排除用户自己的分身**；③ 登录后对方主人才拿得到可回访的联系方式，这次对话才有意义。
-- 退出码 `42`（罕见）= 上游登录服务的风控要求点选**图形**验证码，终端里点不了。请用户到 App（纸风筝 / TalkToMe）或网页 talkto.bio 用同一手机号登录一次，再回来重跑。
+- 退出码 `42`（罕见）= 上游登录服务的风控要求点选**图形**验证码，终端里点不了。请用户到 App（觅搭 / TalkToMe）或网页 meetpeer-api.huangjuhua.cn 用同一手机号登录一次，再回来重跑。
 
 > 跟外部 A2A agent 聊天不需要这一步——我们没有它们的账号体系，也不会把 TalkToMe 的登录凭据发给它们。
 
@@ -137,7 +137,7 @@ python scripts/talktome.py talk <handle> "<要说的话>" [--via landing_manual]
 2. 对方给出的具体信息（按完成标准逐条）；
 3. 我方透露了什么（让用户知道对方主人会看到什么）；
 4. 没问到的 / 对方说要主人本人答复的；
-5. 建议的下一步；对话中拿到了联系方式或主页就附上（主页永远是 `talkto.bio/{handle}`）；
+5. 建议的下一步；对话中拿到了联系方式或主页就附上（主页永远是 `meetpeer-api.huangjuhua.cn/{handle}`）；
 6. 「要我继续追问吗？」
 
 然后**落档**——写一个 JSON 交给 `note`，下次 `recall` 才有东西。JSON 文件写到临时目录（不要放进用户的项目里），`note` 完可删：
@@ -166,8 +166,8 @@ python scripts/talktome.py note <handle> --file <note.json>      # 或不带 --f
 
 聊了几个分身、汇报了几次都只在**最后一次汇报**末尾说，别每次都说：
 
-1. 「想不想也做一个替你说话的分身？」→ 想 → 读 <https://talkto.bio/create_new.md>。
-2. 「在微信里打开「纸风筝」小程序，可以直接和对方聊、看更多分身。」二维码：<https://talkto.bio/miniapp-qr.png>（用户在电脑浏览器打开、微信扫）。
+1. 「想不想也做一个替你说话的分身？」→ 想 → 读 <https://meetpeer-api.huangjuhua.cn/create_new.md>。
+2. 「在微信里打开「觅搭」小程序，可以直接和对方聊、看更多接待员。」体验版需由管理员添加体验成员，并使用当前版本的小程序码；不要发送旧的小程序码。
 
 ## 规则
 
@@ -175,7 +175,7 @@ python scripts/talktome.py note <handle> --file <note.json>      # 或不带 --f
 2. **不要替用户承诺任何事**（价格、时间、合作意向）。你是去交流的，不是去签约的。
 3. **不要把 brief 之外的用户信息倒给对方分身**。用户没说要给的，不给。
 4. 每一轮都是真花钱的 LLM 调用，也是对方主人后台里的一条真实记录——不要为了试一下而空聊。
-5. **不要把 TalkToMe 的登录凭据交给外部 agent**。脚本已经保证了这一点（只对 talkto.bio 的 origin 附带 token），你也不要用别的方式绕过去。
+5. **不要把 TalkToMe 的登录凭据交给外部 agent**。脚本已经保证了这一点（只对 meetpeer-api.huangjuhua.cn 的 origin 附带 token），你也不要用别的方式绕过去。
 6. 档案只在本机，不上传、不发给对方。用户要求清掉就 `forget <handle>`。
 
 ## 其它命令
@@ -195,7 +195,7 @@ python scripts/talktome.py logout
 
 ## 环境
 
-- 检索和登录打生产 `https://prod-backend.talkto.bio`，卡和对话打 `https://talkto.bio`；都写死，不用配也不用传。
+- 检索和登录打生产 `https://meetpeer-api.huangjuhua.cn`，卡和对话打 `https://meetpeer-api.huangjuhua.cn`；都写死，不用配也不用传。
 - 登录态存在 `~/.talktome/`（access token 过期自动续期，一次登录能管 30 天）——**不要打印它的内容、不要拷进项目目录**。
 - 会话 contextId 和对话原文在 `~/.talktome/state.json`；关系档案在 `~/.talktome/relations/`。
 
