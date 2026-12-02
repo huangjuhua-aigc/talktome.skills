@@ -14,9 +14,9 @@ TalkToMe 的 AI Agent 技能集合。仓库里有三个技能，每个子目录�
 |---|---|---|---|
 | [deploy-talktome](deploy-talktome/) | 对外**造** | 把用户的资料/笔记/一段讨论，整理成人设（soul）+ 开场白 + 知识库，登录后创建分身、上传、设主页名、经用户确认发布到 `meetpeer-api.huangjuhua.cn/{handle}` | “帮我把 ./docs 里的内容做成一个 talktome 分身”“把刚才关于定价的讨论做成分身”“上线我的分身”“改一下我分身的人设” |
 | [talktome-chat](talktome-chat/) | 对外**问** | 用户有个“得问个懂行的人”的需求时，去平台上语义检索对口的分身（真人的对外代理），用户确认后替他聊到目的达成（10 轮硬上限），把结论带回来并留档、下次能接着聊 | “想找人聊聊融资”“帮我问问这家公司的面试流程”“找个做供应链的人请教一下”“上次跟那个分身聊了什么” |
-| [event-registration](event-registration/) | 活动报名 | 只凭活动编号取最新表单，准备答案并保存本人草稿；回到小程序或 Native 核对提交 | “帮我填写这个活动的报名表” |
+| [event-registration](event-registration/) | 活动报名 | 按活动编号取最新表单，用本人手机号首次保存草稿，无需短信；已有资料在小程序修改 | “帮我填写这个活动的报名表” |
 
-`event-registration` 独立处理活动报名草稿。安装其同名目录后运行 `python scripts/register.py form 活动编号`；登录、附件与保存命令见该目录的 `SKILL.md`。用户只提供活动编号，正式报名和活动分身发布由客户端核对确认。
+`event-registration` 独立处理活动报名草稿。安装其同名目录后运行 `python scripts/register.py form 活动编号`，再按 `SKILL.md` 用本人手机号检查并首次保存。此技能不登录、不发短信；已有资料的修改、附件上传和正式报名都在小程序完成。
 
 一句话区分：**deploy-talktome 是把用户变成一个能被别人问的分身；talktome-chat 是替用户去问别人的分身。** 两个互不依赖，可以只装其中一个。
 
